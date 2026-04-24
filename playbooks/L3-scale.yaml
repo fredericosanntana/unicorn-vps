@@ -1,0 +1,21 @@
+# L3 Scale — em desenvolvimento (v0.3).
+# Superset de L2 + AI/MCP stack + backup off-site + hardening avançado.
+level: L3
+name: Scale
+description: |
+  Tudo de L2 + LEANN/MCP + restic off-site (S3/B2) + Docker rootless opt-in + AIDE.
+  Tempo estimado: ~90 minutos.
+  VPS mínima: 4 vCPUs / 8GB RAM / 80GB disco livre.
+status: roadmap
+steps:
+  - id: "L3_ai_mcp"
+    title: "LEANN semantic search + MCP server"
+    status: stub
+  - id: "L3_backups_restic"
+    title: "Backups restic off-site (S3/B2)"
+    status: stub
+  - id: "L3_docker_rootless"
+    title: "Docker rootless (opt-in)"
+    status: stub
+notes: |
+  L3 scripts serão shipados na v0.3.0.

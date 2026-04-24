@@ -1,0 +1,12 @@
+*.log
+*.swp
+.DS_Store
+.env
+.env.local
+secrets.env
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+state.json
+.claude/cache/

@@ -1,0 +1,77 @@
+# L1 Seed — playbook do nível mais básico.
+# Lido pelo Claude Code durante bootstrap. Cada entry = 1 step a executar.
+level: L1
+name: Seed
+description: |
+  Hardening básico + Docker + Traefik + 1 landing page respondendo com HTTPS.
+  Tempo estimado: ~15 minutos.
+  VPS mínima: 1 vCPU / 1GB RAM / 10GB disco livre.
+steps:
+  - id: "00_preflight"
+    title: "Preflight — valida VPS"
+    what: "Verifica que a VPS roda Ubuntu 22.04/24.04 e tem recursos mínimos."
+    why: "Se a base não é compatível, nada mais faz sentido. Falha aqui é educada e reversível."
+    time_est_sec: 10
+    opens_ports: []
+  - id: "10_swap"
+    title: "Swap file"
+    what: "Adiciona 2GB de swap + reduz swappiness para 10."
+    why: "VPS baratas têm pouca RAM. Swap evita OOM-kill quando Docker/Traefik fazem picos."
+    time_est_sec: 30
+    opens_ports: []
+  - id: "20_admin_user"
+    title: "Admin user não-root"
+    what: "Cria usuário (padrão: unicorn) com SSH pubkey do root + sudo sem senha."
+    why: "Rodar como root é risco. Admin user separado é a boa prática."
+    time_est_sec: 10
+    opens_ports: []
+  - id: "30_ssh_harden"
+    title: "SSH keys-only"
+    what: "Desabilita senha, limita PermitRootLogin, whitelista usuários."
+    why: "99% dos ataques a VPS são força bruta SSH. Chave-only elimina essa classe."
+    time_est_sec: 10
+    opens_ports: []
+    critical: true
+    notes: "Script valida sshd -t antes de reload e auto-reverte se falhar."
+  - id: "40_ufw"
+    title: "Firewall UFW default-deny"
+    what: "Bloqueia tudo; abre apenas SSH (22), HTTP (80), HTTPS (443)."
+    why: "Sem firewall, qualquer porta aberta por um container fica exposta ao mundo."
+    time_est_sec: 20
+    opens_ports: [22, 80, 443]
+  - id: "50_fail2ban"
+    title: "fail2ban anti-brute-force"
+    what: "Baneia IPs com 3+ tentativas SSH falhas em 10min."
+    why: "Última linha contra brute force (se alguém pegar credencial válida, fail2ban ainda ajuda)."
+    time_est_sec: 20
+    opens_ports: []
+  - id: "60_unattended"
+    title: "Updates automáticos de segurança"
+    what: "Instala security updates diariamente; reboota 04:00 se necessário."
+    why: "CVEs críticos saem toda semana. Update manual esquece; auto-update protege."
+    time_est_sec: 20
+    opens_ports: []
+  - id: "70_docker"
+    title: "Docker + Compose"
+    what: "Instala via repositório oficial Docker + daemon.json com flags de segurança."
+    why: "Runtime padrão para tudo que vem depois."
+    time_est_sec: 60
+    opens_ports: []
+  - id: "80_traefik"
+    title: "Traefik reverse proxy + TLS automático"
+    what: "Traefik v3 com ACME/Let's Encrypt + dashboard protegido por BasicAuth."
+    why: "Único ponto de entrada HTTPS. Gerencia certificados sozinho."
+    time_est_sec: 30
+    opens_ports: []
+  - id: "90_landing"
+    title: "Landing page inicial"
+    what: "Nginx:alpine servindo HTML estático no domínio raiz."
+    why: "Prova que o stack todo funciona end-to-end (DNS → Traefik → container → HTTPS)."
+    time_est_sec: 15
+    opens_ports: []
+
+verify_after: true
+next_steps:
+  - "Aponte app.<domain> via DNS A-record"
+  - "Peça ao Claude: 'deployar app X na porta 3000 em app.<domain>'"
+  - "Para promover para L2 MVP: me diga 'promover para L2'"

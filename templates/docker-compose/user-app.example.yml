@@ -1,0 +1,30 @@
+# Template de docker-compose para uma app do usuário atrás do Traefik.
+# Copie, renomeie (app é o nome do seu app), e ajuste: IMAGE, DOMAIN, PORT.
+#
+# Pré-requisito: nível L1 concluído (rede traefik_public existe).
+# Uso:
+#   1. Coloque em /opt/unicorn-vps/<app>/docker-compose.yml
+#   2. DOMAIN=app.seusite.com docker compose up -d
+#
+services:
+  app:
+    image: ghcr.io/YOUR-ORG/YOUR-APP:latest
+    container_name: ${APP_NAME:-myapp}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    # environment:
+    #   - NODE_ENV=production
+    networks:
+      - traefik_public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${APP_NAME:-myapp}.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.${APP_NAME:-myapp}.entrypoints=websecure"
+      - "traefik.http.routers.${APP_NAME:-myapp}.tls.certresolver=le"
+      - "traefik.http.routers.${APP_NAME:-myapp}.middlewares=security-headers@file"
+      - "traefik.http.services.${APP_NAME:-myapp}.loadbalancer.server.port=${PORT:-3000}"
+
+networks:
+  traefik_public:
+    external: true

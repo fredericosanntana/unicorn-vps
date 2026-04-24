@@ -1,0 +1,21 @@
+# L2 MVP — em desenvolvimento (v0.2).
+# Superset de L1 + observability + devops UI + mail opcional.
+level: L2
+name: MVP
+description: |
+  Tudo de L1 + Grafana/Prometheus + Portainer + email opcional.
+  Tempo estimado: ~45 minutos.
+  VPS mínima: 2 vCPUs / 4GB RAM / 40GB disco livre.
+status: roadmap
+steps:
+  - id: "L2_observability"
+    title: "Prometheus + Grafana + exporters"
+    status: stub
+  - id: "L2_portainer"
+    title: "Portainer CE (UI Docker)"
+    status: stub
+  - id: "L2_mail"
+    title: "BillionMail (opt-in, SMTP+IMAP+webmail)"
+    status: stub
+notes: |
+  L2 scripts serão shipados na v0.2.0. Por enquanto use L1.

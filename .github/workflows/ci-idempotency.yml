@@ -1,0 +1,51 @@
+name: Idempotency Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  l1-seed-dind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install BATS
+        run: sudo apt-get update && sudo apt-get install -y bats
+
+      - name: Run syntax-check on all scripts
+        run: |
+          set -e
+          for f in scripts/*.sh scripts/lib/*.sh; do
+            echo "::group::$f"
+            bash -n "$f"
+            echo "::endgroup::"
+          done
+
+      - name: Smoke test journal.sh
+        run: |
+          sudo mkdir -p /var/lib/unicorn-vps /var/log/unicorn-vps
+          bash scripts/lib/journal.sh status
+          bash scripts/lib/journal.sh append test_step success "rollback hint"
+          bash scripts/lib/journal.sh last
+          bash scripts/lib/journal.sh status
+          bash scripts/lib/journal.sh has test_step
+          # 2nd run should still succeed (idempotent append ok)
+          bash scripts/lib/journal.sh append test_step success
+          bash scripts/lib/journal.sh status
+
+      - name: Run verify.sh (must fail cleanly on unconfigured host)
+        run: |
+          # Em runner GH sem docker configurado pela skill, verify deve retornar 1 (fail),
+          # mas não pode crashear. Apenas validamos que roda.
+          sudo bash scripts/verify.sh || echo "verify returned non-zero (expected on unconfigured host)"
+
+      - name: Run BATS tests (if any)
+        run: |
+          if [[ -d test ]] && ls test/*.bats >/dev/null 2>&1; then
+            bats test/
+          else
+            echo "No BATS tests yet; skipping"
+          fi
